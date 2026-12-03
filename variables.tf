@@ -52,11 +52,43 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.notification_hub_namespaces : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.notification_hub_namespaces : (
+        contains(["Basic", "Free", "Standard"], v.sku_name)
+      )
+    ])
+    error_message = "must be one of: Basic, Free, Standard"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.notification_hub_namespaces : (
+        contains(["Messaging", "NotificationHub"], v.namespace_type)
+      )
+    ])
+    error_message = "must be one of: Messaging, NotificationHub"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.notification_hub_namespaces : (
+        v.replication_region == null || (contains([for v in ["AustraliaEast", "BrazilSouth", "Default", "None", "NorthEurope", "SouthAfricaNorth", "SouthEastAsia", "WestUs2"] : lower(v)], lower(v.replication_region)))
+      )
+    ])
+    error_message = "must be one of: AustraliaEast, BrazilSouth, Default, None, NorthEurope, SouthAfricaNorth, SouthEastAsia, WestUs2"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.notification_hub_namespaces : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
